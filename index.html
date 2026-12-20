@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d4bff5">
+<title>Patungan Jajan — Kalkulator Talangan</title>
+<style>
+:root{--bg:#d4bff5;--card:#e9dcfc;--ink:#2a1b4d;--mute:#5a4590;--line:#a885e3;--pur:#6f3fc4;--acc:#b5e8c3;--accink:#1d3a2a;--ok:#2b7a4b}
+[data-theme=dark]{--bg:#2b1a52;--card:#3b2670;--ink:#f1eafc;--mute:#c4b0ee;--line:#6c4cb0;--pur:#c9b0ff;--acc:#a8e0b8;--accink:#163023;--ok:#9fe0b0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);transition:background .3s,color .3s}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.logo{font-weight:800;font-size:1.15rem;color:var(--pur)}.hero h1{color:var(--pur)}
+.tools{display:flex;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.ib{border:2px solid var(--line);background:var(--card);border-radius:999px;min-width:44px;height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ib[aria-pressed=false] .on,.ib[aria-pressed=true] .off{display:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero{display:flex;align-items:center;gap:14px;margin:18px 0}
+.hero h1{font-size:1.7rem;line-height:1.15;margin:0}
+.hero small{color:var(--mute);display:block;margin-top:6px}
+#mascot{flex:none;width:104px;height:104px}
+#mascot.hop{animation:hop .5s}
+@keyframes hop{40%{transform:translateY(-12px) rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){#mascot.hop{animation:none}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+h2{font-size:1.05rem;margin:0 0 10px}
+label.l{display:block;font-weight:700;margin-bottom:6px}
+input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.money{display:flex;align-items:center;gap:8px}
+.money b{font-size:1.1rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:5px;border-radius:14px}
+.seg button{border:0;background:none;border-radius:10px;padding:10px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.row .n{flex:1.3}.row .o{flex:1}
+.x{border:0;background:none;font-size:1.2rem;color:var(--mute);width:36px;height:44px}
+.add{width:100%;border:2px dashed var(--line);background:none;border-radius:12px;padding:10px;font-weight:700}
+.sum{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.sum .big{font-size:2.1rem;font-weight:800;line-height:1.1}
+.sum .sub{display:flex;justify-content:space-between;margin-top:8px;font-size:.95rem}
+.pay{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)}
+.pay:last-child{border:0}.pay b{color:var(--ok)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts button{flex:1;min-width:150px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:11px;font-weight:700}
+.acts .wa{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.langs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.lb{border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;line-height:1.2;text-align:center}
+.lb svg{width:56px;height:56px}
+.lb[aria-pressed=true]{border-color:var(--acc);background:var(--card);box-shadow:0 0 0 3px var(--acc)}
+.lb span{color:var(--mute);font-size:.7rem}
+.id{padding:12px 6px;justify-content:center;font-weight:700;font-size:.9rem}
+.foot{color:var(--mute);font-size:.85rem;text-align:center;margin:18px 0 8px}
+
+/* ===== Gerak & hiasan lucu ===== */
+.wrap{position:relative;z-index:1;padding-bottom:76px}
+.card{animation:cardin .55s cubic-bezier(.3,1.4,.6,1) both}
+@keyframes cardin{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.logo .paw{display:inline-block;transform-origin:50% 85%;animation:wiggle 2.6s ease-in-out infinite}
+@keyframes wiggle{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-20deg)}75%{transform:rotate(16deg)}85%{transform:rotate(-8deg)}}
+.mwrap{position:relative;flex:none;padding-left:18px}
+#mascot{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mascot svg,.pvb svg{display:block;width:100%;height:100%}
+#mascot svg{transform-origin:50% 100%;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-3px) scale(1.02,.98)}}
+.hd{transform-box:view-box;transform-origin:32px 50px}
+#mascot .hd,.pvb .hd,.chase .hd{animation:tilt 5s ease-in-out infinite}
+.lb:hover .hd,.lb[aria-pressed=true] .hd,.pc:hover .hd{animation:tilt 2.4s ease-in-out infinite}
+@keyframes tilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}65%{transform:rotate(5deg)}}
+.ey{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+/* mainan benang */
+.yarn{position:absolute;left:0;top:-8px;width:30px;height:56px;border:0;background:none;padding:0;cursor:pointer;z-index:2;transform-origin:50% 0;animation:swing 2.6s ease-in-out infinite alternate}
+.yarn .rope{position:absolute;left:50%;top:0;width:2px;height:24px;margin-left:-1px;background:var(--line)}
+.yarn span{position:absolute;left:1px;top:20px;font-size:26px;line-height:1}
+.yarn.hard{animation:swinghard .5s ease-in-out 6 alternate}
+@keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes swinghard{from{transform:rotate(-42deg)}to{transform:rotate(42deg)}}
+/* gelembung ucapan */
+.bub{position:absolute;left:18px;top:106px;z-index:6;pointer-events:none;background:var(--acc);color:var(--accink);padding:6px 12px;border-radius:14px;font-weight:700;font-size:.85rem;white-space:nowrap;box-shadow:0 3px 0 var(--line);opacity:0;transform:translateY(-6px) scale(.9);transition:opacity .25s,transform .25s}
+.bub::before{content:"";position:absolute;left:22px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:var(--acc)}
+.bub.show{opacity:1;transform:none}
+/* hiasan melayang */
+.fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.fi{position:absolute;bottom:-50px;opacity:.6;animation:rise linear infinite}
+.fi i{display:block;font-style:normal;animation:sway 3s ease-in-out infinite alternate}
+@keyframes rise{to{transform:translateY(-118vh)}}
+@keyframes sway{from{transform:translateX(-14px) rotate(-18deg)}to{transform:translateX(14px) rotate(18deg)}}
+/* tikus dikejar kucing */
+.run{position:fixed;left:0;bottom:calc(6px + env(safe-area-inset-bottom));z-index:5;pointer-events:none;display:flex;align-items:flex-end;gap:16px;transform:translateX(-160px);animation:dash 17s linear 2s infinite}
+@keyframes dash{0%{transform:translateX(-160px)}55%,100%{transform:translateX(100vw)}}
+.chase{width:46px;height:50px}.chase svg{display:block;width:100%;height:100%;animation:leap .45s ease-in-out infinite alternate}
+@keyframes leap{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-7px) rotate(4deg)}}
+.mouse{animation:scurry .22s ease-in-out infinite alternate}
+@keyframes scurry{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+/* percikan hati */
+.bu{position:fixed;z-index:50;pointer-events:none;font-size:20px;transform:translate(-50%,-50%);animation:bu 1.05s ease-out forwards}
+@keyframes bu{from{opacity:1;transform:translate(-50%,-50%) scale(.6)}to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)) scale(1.25)}}
+/* baris baru & angka */
+.row.new{animation:rowin .5s}
+@keyframes rowin{0%{opacity:0;transform:translateX(-26px) scale(.9)}60%{transform:translateX(6px) scale(1.02)}100%{opacity:1;transform:none}}
+#s-back{display:inline-block;transform-origin:0 50%}
+.popn{animation:popn .4s}
+@keyframes popn{40%{transform:scale(1.14) rotate(-1.5deg)}}
+.add:active,.acts button:active,.lb:active,.pc:active,.sw:active,.dice:active,.ib:active{transform:scale(.94)}
+.lb,.pc{transition:transform .2s,box-shadow .2s}
+.lb:hover,.pc:hover{transform:translateY(-3px) rotate(-2deg)}
+.lb em.cv,.pc em.cv{display:block;line-height:0;font-style:normal}
+/* kustomisasi kucing */
+.cu{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.pvb{flex:none;width:92px;height:92px;border:0;background:var(--bg);border-radius:24px;padding:6px;cursor:pointer}
+.cuh b{display:block;font-size:1.05rem;color:var(--pur)}
+.cuh small{display:block;color:var(--mute);margin:2px 0 8px;line-height:1.35}
+.dice{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:700}
+.lab{font-weight:700;margin:12px 0 6px}
+.sws{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--line);padding:0;transition:transform .2s}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--acc);transform:scale(1.1)}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.pc{border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;line-height:1.2;text-align:center}
+.pc svg{width:52px;height:52px}
+.pc[aria-pressed=true]{border-color:var(--acc);background:var(--card);box-shadow:0 0 0 3px var(--acc)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fx,.run,.yarn{display:none}}
+</style>
+</head>
+<body>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div class="run" aria-hidden="true"><div class="chase" id="chaser"></div><svg class="mouse" viewBox="0 0 44 30" width="40" height="28"><path d="M8 21Q-1 20 3 10" fill="none" stroke="#c89fb2" stroke-width="2" stroke-linecap="round"/><ellipse cx="21" cy="19" rx="13" ry="8" fill="#bdb7cc"/><circle cx="31" cy="17" r="7" fill="#bdb7cc"/><circle cx="27" cy="10" r="4.5" fill="#bdb7cc"/><circle cx="27" cy="10" r="2.5" fill="#ff8fa3"/><circle cx="38.5" cy="18" r="1.7" fill="#e8607a"/><circle cx="33" cy="15.5" r="1.3" fill="#222"/><ellipse cx="14" cy="27" rx="3" ry="1.6" fill="#9d97ad"/><ellipse cx="26" cy="27" rx="3" ry="1.6" fill="#9d97ad"/></svg></div>
+<div class="wrap">
+<header>
+ <div class="logo"><span class="paw">🐾</span> Patungan Jajan</div>
+ <div class="tools">
+  <button class="ib" id="bm" aria-pressed="true" aria-label="Musik"><span class="on">🎵</span><span class="off">🔇</span></button>
+  <button class="ib" id="bt" aria-label="Mode gelap"><span id="ti">🌙</span></button>
+  <button class="ib" id="br">↻ <span data-t="rs">Reset</span></button>
+ </div>
+</header>
+
+<section class="hero">
+ <div class="mwrap">
+  <button class="yarn" id="yarn" aria-label="Mainkan benang"><i class="rope"></i><span>🧶</span></button>
+  <button id="mascot" aria-label="Elus kucing"></button>
+  <div class="bub" id="bub" aria-hidden="true"></div>
+ </div>
+ <div><h1 data-t="h">Patungan bareng, bayar masing-masing!</h1><small>Hitung patungan makan, jalan-jalan, hadiah, dan kegiatan bersama.</small></div>
+</section>
+
+<section class="card">
+ <h2 data-t="what">Patungan untuk apa?</h2>
+ <input type="text" id="title" placeholder="Judul kegiatan" aria-label="Judul kegiatan">
+</section>
+
+<section class="card">
+ <h2 data-t="mode">Cara membagi tagihan</h2>
+ <div class="seg"><button id="m-eq" data-t="eq">Bagi rata</button><button id="m-od" data-t="od">Sesuai pesanan</button></div>
+ <label class="l" for="total" style="margin-top:14px" data-t="total">Total uang yang ditalangi</label>
+ <div class="money"><b>Rp</b><input type="text" id="total" inputmode="numeric" placeholder="0"></div>
+ <small style="color:var(--mute)" id="hint"></small>
+</section>
+
+<section class="card">
+ <h2><span data-t="who">Siapa saja yang ikut?</span> <span id="cnt" style="color:var(--mute);font-weight:400"></span></h2>
+ <div id="people"></div>
+ <button class="add" id="add">＋ <span data-t="add">Tambah teman</span></button>
+</section>
+
+<section class="card sum" aria-live="polite">
+ <div data-t="sum">Total yang harus dikembalikan</div>
+ <div class="big" id="s-back">Rp 0</div>
+ <div class="sub"><span>Total tagihan</span><b id="s-total">Rp 0</b></div>
+ <div class="sub"><span>Bagian penalang</span><b id="s-self">Rp 0</b></div>
+</section>
+
+<section class="card">
+ <h2>Rincian pembayaran</h2>
+ <div id="pays"></div>
+ <div class="acts"><button class="wa" id="wa">↗ <span data-t="wa">Bagikan ke WhatsApp</span></button><button id="cp">▢ <span data-t="cp">Salin rincian</span></button></div>
+</section>
+
+<section class="card" id="cust">
+ <h2>🎨 Dandani kucingmu</h2>
+ <div class="cu">
+  <button class="pvb" id="pv" aria-label="Pratinjau kucing, ketuk untuk mengelus"></button>
+  <div class="cuh"><b id="cname"></b><small>Pilih warna bulu dan motif. Semua kucing di halaman ini ikut berubah!</small><button class="dice" id="dice">🎲 Acak</button></div>
+ </div>
+ <div class="lab">Warna bulu</div><div class="sws" id="sw"></div>
+ <div class="lab">Motif</div><div class="pcs" id="pcs"></div>
+</section>
+
+<section class="card">
+ <h2>Bahasa 🇮🇩 · Pilih kucing daerahmu</h2>
+ <div class="langs" id="langs"></div>
+</section>
+
+<p class="foot">Perhitungan dalam rupiah · Data tersimpan di perangkat ini jika browser mengizinkan.</p>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const K=['h','what','mode','eq','od','total','who','add','sum','back','wa','cp','rs'];
+// id,nama,daerah/busana,[badan,hiasan,topi,warnaTopi],terjemahan
+const L=[
+['id','Indonesia','',['#f08a24','#fff','dome','#c1121f'],['Patungan bareng, bayar masing-masing!','Patungan untuk apa?','Cara membagi tagihan','Bagi rata','Sesuai pesanan','Total uang yang ditalangi','Siapa saja yang ikut?','Tambah teman','Total yang harus dikembalikan','Ganti uang ke','Bagikan ke WhatsApp','Salin rincian','Reset']],
+['ace','Aceh','Kupiah Meukeutop',['#b3202a','#f2c230','dome','#222'],['Patong meusajan, bayeue surang-surang!','Patong keu peue?','Cara bagi utang','Bagi rata','Meunurôt pesanan','Dum peng nyang ditalangi','Soe-soe nyang jak?','Tamah rakan','Dum nyang wajéb geupuwoe','Peuwoe peng keu','Peugah bak WhatsApp','Salén rincian','Atô ulang']],
+['bbc','Batak','Ulos',['#9b1c1c','#222','band','#222'],['Patungan sama-sama, mamayar sasada-sada!','Patungan taringot tu aha?','Songon dia mambagi tagihan','Rata mambagi','Situtu pesanan','Sude hepeng na tinalangi','Ise do na marsada?','Tambai dongan','Sude na ingkon dipaulak','Paulak hepeng tu','Bagi tu WhatsApp','Salin rincian','Ulang']],
+['min','Minang','Tengkuluk',['#c1121f','#f2c230','peak','#c1121f'],['Patungan basamo, bayia surang-surang!','Patungan untuak apo?','Caro mambagi tagiahan','Bagi rato','Sasuai pasanan','Total pitih nan ditalangi','Sia sajo nan ikuik?','Tambah kawan','Total nan harus dibaliakan','Baliakan pitih ka','Bagi ka WhatsApp','Salin rincian','Ulang']],
+['plg','Palembang','Aesan Gede',['#7a1f5c','#f2c230','peak','#f2c230'],['Patungan bareng, bayar dewek-dewek!','Patungan nak apo?','Cara bagi tagihan','Bagi rato','Sesuai pesenan','Total duet nan ditalangi','Siapo bae nan ikut?','Tambah kawan','Total nan harus dibalekke','Balekke duet ke','Bagi ke WhatsApp','Salin rincian','Ulang']],
+['bet','Betawi','Abang None',['#d62828','#fff','dome','#222'],['Patungan bareng, bayar sendiri-sendiri, ye!','Patungan buat ape?','Cara bagi tagihan','Bagi rate','Sesuai pesenan','Total duit yang ditalangin','Siape aje yang ikut?','Tambah temen','Total yang kudu dibalikin','Balikin duit ke','Bagi ke WhatsApp','Salin rincian','Ulang']],
+['sun','Sunda','Iket Sunda',['#1d6fb8','#fff','band','#6b3f1d'],['Patungan babarengan, mayar sorangan-sorangan!','Patungan keur naon?','Cara ngabagi tagihan','Bagi rata','Luyu jeung pesenan','Total duit nu ditalangan','Saha wae nu milu?','Tambah babaturan','Total nu kudu dipulangkeun','Pulangkeun duit ka','Bagikeun ka WhatsApp','Salin rincian','Ngareset']],
+['jaw','Jawa','Blangkon',['#6b3f1d','#e0b04a','dome','#4a2b12'],['Patungan bareng, mbayar dhewe-dhewe!','Patungan kanggo apa?','Cara mbagi tagihan','Dibagi rata','Miturut pesenan','Total dhuwit sing ditalangi','Sapa wae sing melu?','Tambah kanca','Total sing kudu dibalekake','Balekna dhuwit marang','Kirim menyang WhatsApp','Salin rincian','Reset']],
+['mad','Madura','Odheng',['#d62828','#fff','band','#222'],['Patongan bareng, mayar dibi\'-dibi\'!','Patongan ghun apa?','Cara abagi tagihan','Bagi rata','Sareng pesenan','Kabbi pesse se ditalangi','Sapa se ékot?','Tambah kanca','Kabbi se kodu ébelli','Bali\'agi pesse ka','Kerem ka WhatsApp','Salin rincian','Ulang']],
+['bal','Bali','Udeng',['#f2c230','#c1121f','peak','#fff'],['Patungan bareng-bareng, mayah padewekan!','Patungan anggén napi?','Cara mabagi tagihan','Bagi rata','Manut pesenan','Total pipis sané ketalangin','Sira kemanten sané milu?','Tambahin timpal','Total sané patut icén wangsul','Wangsulang pipis ring','Bagiang ka WhatsApp','Salin rincian','Reset']],
+['kpg','Kupang','Ti\'i Langga',['#1e3a8a','#f2c230','dome','#f2c230'],['Patungan sama-sama, bayar sandiri-sandiri e!','Patungan untuk apa ko?','Cara bagi tagihan','Bagi rata','Ator pesanan','Total doi yang ditalangi','Sapa sa yang ikut?','Tambah taman','Total yang harus dikambali','Kasi kambali doi ke','Bagi ke WhatsApp','Salin rincian','Ulang']],
+['bjr','Banjar','Pengantin Banjar',['#2e7d32','#f2c230','peak','#f2c230'],['Patungan bakawanan, mambayar surang-surang!','Patungan gasan apa?','Cara mambagi tagihan','Bagi rata','Sasuai pasanan','Total duit nang ditalangi','Siapa haja nang umpat?','Tambah kawan','Total nang musti dibaliakan','Baliakan duit ka','Bagiakan ka WhatsApp','Salin rincian','Ulang']],
+['bug','Bugis','Songkok Recca',['#8e24aa','#f2c230','dome','#222'],['Patungan sipulung, mabbayang sibawa-sibawa!','Patungan untu\' aga?','Cara massibagi tagihan','Bagi rata','Situru\'i pesanan','Sininna doi\' nitalangi','Iga-iga mallao?','Tambai sibawa','Sininna harusu\' nibalingi','Balingi doi\' ri','Bagi ri WhatsApp','Salin rincian','Ulang']],
+['mdo','Manado','Pakaian Minahasa',['#e63946','#fff','feather','#f2c230'],['Patungan basama-sama, bayar sandiri-sandiri!','Patungan for apa?','Cara bagi tagihan','Bagi rata','Sesuai pesanan','Total doi yang ditalangi','Sapa-sapa yang ikut?','Tambah kawan','Total yang musti dibalekang','Kase balik doi ke','Bagi ka WhatsApp','Salin rincian','Ulang']],
+['amb','Ambon','Baju Cele',['#fff','#c1121f','band','#c1121f'],['Patungan sama-sama, bayar sandiri-sandiri e!','Patungan par apa?','Cara bagi tagihan','Bagi rata','Ikut pesanan','Total doi yang katong talangi','Sapa sa yang ikut?','Tambah teman','Total yang musti dikambalikan','Kasi kambali doi par','Bagi ka WhatsApp','Salin rincian','Ulang']],
+['pap','Papua','Cenderawasih',['#7b4a1e','#e63946','feather','#ff9f1c'],['Patungan sama-sama, bayar masing-masing sudah!','Patungan untuk apa ko?','Cara bagi tagihan','Bagi rata sa','Ikut pesanan','Total uang yang kitorang talangi','Siapa saja yang ikut?','Tambah teman','Total yang harus dibalikkan','Kasih kembali uang ke','Bagi ke WhatsApp','Salin rincian','Ulang']]
+];
+const COLORS=[{n:'Jingga',c:'#f4a259'},{n:'Abu',c:'#9aa0a6'},{n:'Krem',c:'#f1e3d3'},{n:'Hitam',c:'#3a3a44'},{n:'Putih',c:'#ffffff'},{n:'Cokelat',c:'#a0673a'},{n:'Pink',c:'#ffb3c7'},{n:'Biru',c:'#9ad0f5'},{n:'Mint',c:'#a8e6cf'},{n:'Kuning',c:'#ffe27a'}];
+const PATS=[['plain','Polos'],['tabby','Loreng'],['spot','Totol'],['calico','Belang Tiga'],['tux','Tuxedo'],['siam','Siam'],['cow','Sapi'],['galaxy','Galaksi'],['melon','Semangka']];
+const FUR=['#f4a259','#9aa0a6','#f1e3d3','#5a5a66'];
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+let cc=0;
+function cat(i,o={}){
+ const [b,t,h,hc]=L[i][3];
+ const fi=o.fur!==undefined?o.fur:S.fur,pt=o.pat||S.pat;
+ const own=fi>=0&&COLORS[fi]?COLORS[fi].c:null,id='c'+(++cc);
+ let base=own||FUR[i%4],ef=null,under=null,eye='#222',pat='';
+ const sh=()=>lum(base)<.35?'rgba(255,255,255,.3)':'rgba(0,0,0,.3)';
+ if(pt==='tabby'){pat=`<g fill="none" stroke="${sh()}" stroke-width="2.2" stroke-linecap="round"><path d="M32 16v7M26.5 17.5l1.5 5.5M37.5 17.5L36 23M12.5 30h6M13.5 35l5-1M51.5 30h-6M50.5 35l-5-1"/></g>`}
+ else if(pt==='spot'){pat=`<g fill="${sh()}"><circle cx="19" cy="25" r="2.4"/><circle cx="45" cy="24" r="2"/><circle cx="27" cy="21" r="1.6"/><circle cx="38" cy="20.5" r="1.4"/><circle cx="14" cy="33" r="2"/><circle cx="50" cy="34" r="2.2"/><circle cx="22" cy="42" r="1.8"/><circle cx="43" cy="42" r="1.6"/></g>`}
+ else if(pt==='calico'){base='#fdf6ec';const o1=own||'#f08a24';pat=`<ellipse cx="18" cy="20" rx="12" ry="12" fill="${o1}"/><ellipse cx="47" cy="20" rx="11" ry="13" fill="#3a3a44"/><ellipse cx="38" cy="44" rx="5" ry="3.5" fill="${o1}"/>`}
+ else if(pt==='tux'){base=own||'#3a3a44';under='#fff';pat=`<path d="M32 14Q28 26 24.5 36Q32 47 39.5 36Q36 26 32 14z" fill="#fff"/><ellipse cx="32" cy="41" rx="9" ry="6.5" fill="#fff"/>`}
+ else if(pt==='siam'){base='#f5e9d8';const pc=own||'#7a5a45';ef=pc;under=pc;eye='#2b6fd6';pat=`<ellipse cx="32" cy="36" rx="11.5" ry="10.5" fill="${pc}" opacity=".95"/>`}
+ else if(pt==='cow'){base='#ffffff';const dk=own||'#2a2a33';pat=`<ellipse cx="17" cy="22" rx="8" ry="10" fill="${dk}" transform="rotate(-15 17 22)"/><ellipse cx="47" cy="37" rx="9" ry="7" fill="${dk}"/><ellipse cx="34" cy="16" rx="4.5" ry="3" fill="${dk}"/>`}
+ else if(pt==='galaxy'){base=own||'#2b2f6b';const st=lum(base)>.6?'#7b5cd6':'#fff';eye='#6a3de8';pat=`<ellipse cx="20" cy="24" rx="14" ry="9" fill="#c77dff" opacity=".45"/><ellipse cx="46" cy="38" rx="13" ry="8" fill="#5ec8ff" opacity=".4"/><g fill="${st}"><circle cx="15" cy="27" r=".8"/><circle cx="24" cy="20" r=".8"/><circle cx="38" cy="19" r=".8"/><circle cx="50" cy="30" r=".8"/><circle cx="27" cy="43" r=".8"/><circle cx="41" cy="44" r=".8"/><circle cx="19" cy="38" r=".8"/><path d="M44 20l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z"/><path d="M17 31l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></g>`}
+ else if(pt==='melon'){base='#ff5d73';ef='#5bbf5b';pat=`<g fill="#222"><ellipse cx="20" cy="22" rx=".9" ry="1.6" transform="rotate(-25 20 22)"/><ellipse cx="27" cy="19.5" rx=".9" ry="1.6"/><ellipse cx="37" cy="19.5" rx=".9" ry="1.6"/><ellipse cx="44" cy="22" rx=".9" ry="1.6" transform="rotate(25 44 22)"/><ellipse cx="15" cy="30" rx=".9" ry="1.6" transform="rotate(-60 15 30)"/><ellipse cx="49" cy="30" rx=".9" ry="1.6" transform="rotate(60 49 30)"/><ellipse cx="21" cy="43" rx=".9" ry="1.6" transform="rotate(30 21 43)"/><ellipse cx="43" cy="43" rx=".9" ry="1.6" transform="rotate(-30 43 43)"/></g>`}
+ ef=ef||base;under=under||base;
+ const fg=lum(under)<.4?'#f4efff':'#222';
+ let hat=o.mini?'':{
+  band:`<rect x="13" y="14" width="38" height="7" rx="3.5" fill="${hc}"/><circle cx="46" cy="17.5" r="3.5" fill="${t}"/>`,
+  peak:`<path d="M15 20L32 0l17 20z" fill="${hc}" stroke="${t}" stroke-width="2"/>`,
+  dome:`<path d="M14 21Q32-6 50 21z" fill="${hc}"/><rect x="13" y="19" width="38" height="4" rx="2" fill="${t}"/>`,
+  feather:`<rect x="14" y="16" width="36" height="5" rx="2.5" fill="${t}"/><g fill="${hc}"><ellipse cx="22" cy="9" rx="3" ry="9" transform="rotate(-25 22 9)"/><ellipse cx="32" cy="7" rx="3" ry="10"/><ellipse cx="42" cy="9" rx="3" ry="9" transform="rotate(25 42 9)"/></g>`
+ }[h];
+ const ears='M13 26L15 8l14 9zM51 26L49 8 35 17z';
+ return `<svg viewBox="0 0 64 68" aria-hidden="true"><defs><clipPath id="${id}"><ellipse cx="32" cy="31" rx="20" ry="16"/><path d="${ears}"/></clipPath></defs><path d="M12 68c0-15 8-23 20-23s20 8 20 23z" fill="${b}" stroke="#0002"/><path d="M24 46l8 9 8-9" fill="none" stroke="${t}" stroke-width="3.5" stroke-linecap="round"/><g class="hd"><path d="${ears}" fill="${ef}"/><ellipse cx="32" cy="31" rx="20" ry="16" fill="${base}"/><g clip-path="url(#${id})">${pat}</g><path d="M16 22l.6-9.5 7.9 5.1zM48 22l-.6-9.5-7.9 5.1z" fill="#ff8fa3" opacity=".55"/>${hat}<g class="ey"><circle cx="24" cy="31" r="3.3" fill="#fff" stroke="#0003" stroke-width=".5"/><circle cx="40" cy="31" r="3.3" fill="#fff" stroke="#0003" stroke-width=".5"/><circle cx="24.4" cy="31.3" r="2.1" fill="${eye}"/><circle cx="40.4" cy="31.3" r="2.1" fill="${eye}"/><circle cx="25.2" cy="30.3" r=".7" fill="#fff"/><circle cx="41.2" cy="30.3" r=".7" fill="#fff"/></g><circle cx="18" cy="36" r="3" fill="#ff8fa3" opacity=".5"/><circle cx="46" cy="36" r="3" fill="#ff8fa3" opacity=".5"/><path d="M30 35h4l-2 2.5z" fill="#e8607a"/><path d="M28 39q4 3 8 0" fill="none" stroke="${fg}" stroke-width="1.1" stroke-linecap="round"/><path d="M12 34l-7-1M12 38l-7 2M52 34l7-1M52 38l7 2" fill="none" style="stroke:var(--ink)" stroke-width="1.1" stroke-linecap="round"/></g></svg>`;
+}
+function renderCats(){
+ const h=cat(S.lang);
+ $('#mascot').innerHTML=h;$('#pv').innerHTML=h;$('#chaser').innerHTML=cat(S.lang,{mini:1});
+ document.querySelectorAll('#langs .lb[data-i]').forEach(b=>{const i=+b.dataset.i,v=b.querySelector('.cv');if(i&&v)v.innerHTML=cat(i)});
+ document.querySelectorAll('#pcs .pc').forEach(b=>{b.querySelector('.cv').innerHTML=cat(S.lang,{pat:b.dataset.p,mini:1});b.setAttribute('aria-pressed',b.dataset.p===S.pat)});
+ document.querySelectorAll('#sw .sw').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===S.fur));
+ const pn=PATS.find(p=>p[0]===S.pat);
+ $('#cname').textContent='Kucing '+(pn?pn[1]:'Polos')+' · '+(S.fur<0?'Warna asli':COLORS[S.fur].n);
+}
+// ===== State =====
+let S={title:'',mode:'eq',total:0,people:[{n:'Saya',o:0},{n:'Teman 1',o:0},{n:'Teman 2',o:0}],lang:0};
+const def=JSON.stringify(S);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+try{const x=JSON.parse(ls.get('pj')||'null');if(x&&x.people)S=x}catch(e){}
+if(typeof S.fur!=='number')S.fur=-1;if(!S.pat)S.pat='plain';
+const save=()=>ls.set('pj',JSON.stringify(S));
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const num=v=>+String(v).replace(/\D/g,'')||0;
+// ===== Bahasa =====
+function applyLang(hop){
+ const l=L[S.lang];
+ document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=l[4][K.indexOf(e.dataset.t)]});
+ renderCats();
+ document.documentElement.lang=l[0]==='id'?'id':'id';
+ if(hop){$('#mascot').classList.remove('hop');void $('#mascot').offsetWidth;$('#mascot').classList.add('hop')}
+ document.querySelectorAll('.lb').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.lang));
+ pays();
+}
+$('#langs').innerHTML=L.map((l,i)=>i?`<button class="lb" aria-pressed="false" data-i="${i}" aria-label="Bahasa ${l[1]}"><em class="cv"></em><b>${l[1]}</b><span>${l[2]}</span></button>`:`<button class="lb id" aria-pressed="false" data-i="0">Indonesia</button>`).join('');
+$('#langs').onclick=e=>{const b=e.target.closest('.lb');if(!b)return;S.lang=+b.dataset.i;save();applyLang(true);say(S.lang?'Kostum '+L[S.lang][2]+' ✨':'Kembali ke Indonesia 🇮🇩')};
+// ===== Orang =====
+function people(){
+ $('#people').innerHTML=S.people.map((p,i)=>`<div class="row"><input type="text" class="n" data-i="${i}" value="${p.n.replace(/"/g,'&quot;')}" aria-label="Nama ${i+1}">${S.mode==='od'?`<input type="text" class="o" data-i="${i}" inputmode="numeric" placeholder="Rp pesanan" value="${p.o||''}" aria-label="Pesanan ${i+1}">`:''}${i>1?`<button class="x" data-i="${i}" aria-label="Hapus">✕</button>`:'<span style="width:36px"></span>'}</div>`).join('');
+ $('#cnt').textContent='· '+S.people.length+' orang';
+}
+$('#people').oninput=e=>{const i=+e.target.dataset.i;if(e.target.classList.contains('n'))S.people[i].n=e.target.value;else S.people[i].o=num(e.target.value);calc()};
+$('#people').onclick=e=>{const b=e.target.closest('.x');if(!b)return;S.people.splice(+b.dataset.i,1);people();calc()};
+$('#add').onclick=()=>{S.people.push({n:'Teman '+S.people.length,o:0});people();calc();$('#people').lastElementChild.classList.add('new');say('Yeay, tambah teman! 🎉')};
+// ===== Hitung =====
+let shares=[];
+function calc(){
+ const n=S.people.length,tot=S.total;
+ if(S.mode==='eq')shares=S.people.map(()=>tot/n);
+ else{const so=S.people.reduce((a,p)=>a+p.o,0),ex=Math.max(0,tot-so)/n;shares=S.people.map(p=>p.o+ex)}
+ const self=shares[0],back=tot-self;
+ const sb=$('#s-back'),nv=rp(Math.max(0,back));if(sb.textContent!==nv){sb.textContent=nv;sb.classList.remove('popn');void sb.offsetWidth;sb.classList.add('popn')}$('#s-total').textContent=rp(tot);$('#s-self').textContent=rp(self);
+ $('#hint').textContent=S.mode==='eq'?'Masukkan total seluruh pengeluaran. Dibagi rata ke semua peserta.':'Isi pesanan tiap orang. Sisa (pajak, ongkir, dll) dibagi rata.';
+ $('#m-eq').setAttribute('aria-pressed',S.mode==='eq');$('#m-od').setAttribute('aria-pressed',S.mode==='od');
+ pays();save();
+}
+function pays(){
+ const l=L[S.lang][4];
+ $('#pays').innerHTML=`<p style="margin:0 0 6px;color:var(--mute)">${l[9]} ${esc(S.people[0].n)}.</p>`+S.people.slice(1).map((p,i)=>`<div class="pay"><span>${esc(p.n)}</span><b>${rp(shares[i+1]||0)}</b></div>`).join('');
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function text(){
+ const l=L[S.lang][4];
+ return `*${S.title||'Patungan Jajan'}*\n${rp(S.total)}\n\n`+S.people.slice(1).map((p,i)=>`• ${p.n}: ${rp(shares[i+1])}`).join('\n')+`\n\n${l[9]} ${S.people[0].n}. 🐾`;
+}
+$('#wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(text()),'_blank');
+$('#cp').onclick=async()=>{const s=$('#cp span');try{await navigator.clipboard.writeText(text());s.textContent='✓';setTimeout(()=>s.textContent=L[S.lang][4][11],1200)}catch(e){prompt('Salin:',text())}};
+$('#title').oninput=e=>{S.title=e.target.value;save()};
+$('#total').oninput=e=>{S.total=num(e.target.value);e.target.value=S.total?S.total.toLocaleString('id-ID'):'';calc();if(S.total>=500000){if(!big){big=1;say('Wuih, gede juga ya! 😻')}}else big=0};
+$('#m-eq').onclick=()=>{S.mode='eq';people();calc()};
+$('#m-od').onclick=()=>{S.mode='od';people();calc()};
+$('#br').onclick=()=>{const lg=S.lang,fu=S.fur,pt=S.pat;S=JSON.parse(def);S.lang=lg;S.fur=fu;S.pat=pt;say('Siap, mulai dari awal! 🧹');$('#title').value='';$('#total').value='';people();calc()};
+// ===== Dark mode =====
+function theme(t){document.documentElement.dataset.theme=t;$('#ti').textContent=t==='dark'?'☀️':'🌙';$('#bt').setAttribute('aria-label',t==='dark'?'Mode terang':'Mode gelap');document.querySelector('meta[name=theme-color]').content=t==='dark'?'#2b1a52':'#d4bff5';ls.set('pj-theme',t)}
+theme(ls.get('pj-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('#bt').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+// ===== Musik (dibuat langsung di browser, tanpa file audio) =====
+let ac,master,tm,step=0,nt=0,on=false;
+const CH=[[53,57,60,65],[50,53,57,62],[46,50,53,58],[48,52,55,60]],PEN=[72,74,77,79,81,84];
+const fq=m=>440*Math.pow(2,(m-69)/12);
+function tone(m,t,d,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=fq(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)}
+function sched(){
+ const e=60/76/2;
+ while(nt<ac.currentTime+.6){
+  const bar=Math.floor(step/8)%4,k=step%8,c=CH[bar];
+  if(k===0)c.slice(0,3).forEach(m=>tone(m,nt,e*8,.035,'sine'));
+  tone(c[[0,1,2,1,2,3,2,1][k]]+12,nt,1.1,.07,'triangle');
+  tone(c[[0,1,2,1,2,3,2,1][k]]+24,nt,.5,.02,'sine');
+  if((k===0||k===4||k===6)&&Math.random()<.65)tone(PEN[Math.floor(Math.random()*PEN.length)]-(bar===2?12:0),nt,1.4,.06,'sine');
+  nt+=e;step++;
+ }
+}
+function music(v){
+ on=v;ls.set('pj-music',v?'on':'off');$('#bm').setAttribute('aria-pressed',v);
+ if(v){
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination)}
+  ac.resume();nt=ac.currentTime+.1;clearInterval(tm);tm=setInterval(sched,200);sched();
+ }else{clearInterval(tm);if(ac)ac.suspend()}
+}
+$('#bm').onclick=e=>{e.stopPropagation();music(!on)};
+$('#bm').setAttribute('aria-pressed',ls.get('pj-music')!=='off');
+// Browser memblokir suara otomatis, jadi musik mulai setelah sentuhan pertama
+if(ls.get('pj-music')!=='off'){const go=e=>{if(e.target.closest&&e.target.closest('#bm'))return;removeEventListener('pointerdown',go);if(!on)music(true)};addEventListener('pointerdown',go)}
+// ===== Efek lucu & kustomisasi kucing =====
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const TALK=['Meong~ 💕','Purr purr…','Ayo patungan, jangan ngutang! 😼','Ada ikan nggak? 🐟','Elus lagi dong!','Yang nalangin baik banget 💜','Ngeong! Hitung dulu ya 🧮'];
+let bt2,yt,big=0;
+function say(t){const b=$('#bub');b.textContent=t;b.classList.add('show');clearTimeout(bt2);bt2=setTimeout(()=>b.classList.remove('show'),2000)}
+function burst(x,y,list){if(RM)return;for(let i=0;i<7;i++){const s=document.createElement('span');s.className='bu';s.textContent=list[i%list.length];s.style.cssText=`left:${x}px;top:${y}px;--dx:${(Math.random()-.5)*130}px;--dy:${-60-Math.random()*70}px;--r:${(Math.random()-.5)*80}deg`;document.body.appendChild(s);setTimeout(()=>s.remove(),1100)}}
+function meow(){
+ if(!on)return;
+ const t=ac.currentTime,k=.9+Math.random()*.3,o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
+ o.type='sawtooth';f.type='lowpass';f.frequency.value=1800;
+ o.frequency.setValueAtTime(520*k,t);o.frequency.exponentialRampToValueAtTime(900*k,t+.14);o.frequency.exponentialRampToValueAtTime(420*k,t+.5);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.55);
+ o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.6);
+}
+function hopIt(){const m=$('#mascot');m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')}
+function pet(x,y){burst(x,y,['💖','✨','🐟','💜']);meow();hopIt();say(pick(TALK))}
+const petEl=e=>{const r=e.currentTarget.getBoundingClientRect();pet(r.left+r.width/2,r.top+r.height*.35)};
+$('#mascot').onclick=petEl;$('#pv').onclick=petEl;
+$('#yarn').onclick=()=>{const y=$('#yarn');y.classList.remove('hard');void y.offsetWidth;y.classList.add('hard');clearTimeout(yt);yt=setTimeout(()=>y.classList.remove('hard'),2800);const r=$('#mascot').getBoundingClientRect();pet(r.left+r.width/2,r.top+r.height*.35)};
+// pilihan warna & motif
+$('#sw').innerHTML=[{n:'Warna asli daerah'},...COLORS].map((c,i)=>`<button class="sw" data-i="${i-1}" aria-pressed="false" aria-label="${c.n}" title="${c.n}" style="background:${c.c||'conic-gradient(#f4a259,#9aa0a6,#f1e3d3,#5a5a66,#f4a259)'}"></button>`).join('');
+$('#pcs').innerHTML=PATS.map(([k,n])=>`<button class="pc" data-p="${k}" aria-pressed="false" aria-label="Motif ${n}"><em class="cv"></em><b>${n}</b></button>`).join('');
+const bk=el=>{const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top,['✨','🎨','💕'])};
+$('#sw').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;S.fur=+b.dataset.i;save();renderCats();bk(b);say(S.fur<0?'Balik ke warna asli ✨':'Wah, bulunya jadi '+COLORS[S.fur].n.toLowerCase()+'! 😻')};
+$('#pcs').onclick=e=>{const b=e.target.closest('.pc');if(!b)return;S.pat=b.dataset.p;save();renderCats();bk(b);say('Motif '+PATS.find(p=>p[0]===S.pat)[1]+' keren banget!')};
+$('#dice').onclick=e=>{S.fur=Math.floor(Math.random()*(COLORS.length+1))-1;S.pat=pick(PATS)[0];save();renderCats();bk(e.currentTarget);meow();hopIt();say('Tadaa! Penampilan baru 🎲')};
+// hiasan melayang
+const FL=['🐟','🧶','🐾','🦋','⭐','🥛','🍤','💜','🎀','🐠','🐾','✨'];
+$('#fx').innerHTML=FL.map((e,i)=>{const d=16+Math.random()*14;return `<span class="fi" style="left:${(i*8.2+Math.random()*5)%95}%;font-size:${20+Math.random()*16}px;animation-duration:${d}s;animation-delay:${-Math.random()*d}s"><i style="animation-delay:${-Math.random()*3}s">${e}</i></span>`}).join('');
+document.querySelectorAll('.card').forEach((c,i)=>c.style.animationDelay=(i*.07)+'s');
+// ===== Mulai =====
+$('#title').value=S.title;$('#total').value=S.total?S.total.toLocaleString('id-ID'):'';
+people();calc();applyLang(false);
+</script>
+</body>
+</html>
